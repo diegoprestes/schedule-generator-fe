@@ -8,7 +8,7 @@ type OrderScheduleGridProps = {
 
 export function OrderScheduleGrid({ schedule }: OrderScheduleGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-5 md:gap-4">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-5 md:gap-4">
       {schedule.map((day) => (
         <OrderDayCell key={day.date} day={day} />
       ))}
