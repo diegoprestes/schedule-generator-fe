@@ -11,6 +11,7 @@ type OrderPageToolbarProps = {
   onGoToCurrent: () => void;
   showCreateScale?: boolean;
   onCreateScale?: () => void;
+  createScaleDisabled?: boolean;
   canPrint?: boolean;
   onPrint?: () => void;
   disabled?: boolean;
@@ -25,6 +26,7 @@ export function OrderPageToolbar({
   onGoToCurrent,
   showCreateScale = false,
   onCreateScale,
+  createScaleDisabled = false,
   canPrint = false,
   onPrint,
   disabled = false,
@@ -45,7 +47,12 @@ export function OrderPageToolbar({
       </Button>
 
       {showCreateScale && (
-        <Button type="button" variant="outline" onClick={onCreateScale}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={createScaleDisabled}
+          onClick={onCreateScale}
+        >
           Nova Escala
         </Button>
       )}

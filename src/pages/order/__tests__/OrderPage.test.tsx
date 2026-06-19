@@ -125,6 +125,8 @@ describe('OrderPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Falha na listagem');
     });
+
+    expect(getToolbarButtons().newScale).toBeDisabled();
   });
 
   it('shows detail error message when getOrder fails', async () => {
@@ -138,6 +140,8 @@ describe('OrderPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Falha no detalhe');
     });
+
+    expect(getToolbarButtons().newScale).toBeDisabled();
   });
 
   it('renders all toolbar buttons on the current scale', async () => {

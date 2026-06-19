@@ -5,6 +5,7 @@ import { useOrders } from '@/hooks/useOrders';
 
 import { CreateOrderModal } from './CreateOrderModal';
 import { getOrderNavigationState } from './orderNavigation';
+import { OrderPageError } from './OrderPageError';
 import { OrderPageLoading } from './OrderPageLoading';
 import { OrderPageToolbar } from './OrderPageToolbar';
 import { OrderScheduleGrid } from './OrderScheduleGrid';
@@ -52,6 +53,7 @@ export function OrderPage() {
           }}
           showCreateScale={navigation.isOnCurrentScale}
           onCreateScale={() => setCreateModalOpen(true)}
+          createScaleDisabled={isLoading || Boolean(error)}
           canPrint={canPrint}
           onPrint={() => window.print()}
           disabled={listLoading || ordersList.length === 0}
@@ -75,11 +77,7 @@ export function OrderPage() {
         </div>
       )}
 
-      {!isLoading && error && (
-        <p className="text-destructive text-sm print:hidden" role="alert">
-          {error.message}
-        </p>
-      )}
+      {!isLoading && error && <OrderPageError message={error.message} />}
 
       {!isLoading && !error && ordersList.length === 0 && (
         <p className="text-muted-foreground text-sm print:hidden">Nenhuma escala cadastrada.</p>
