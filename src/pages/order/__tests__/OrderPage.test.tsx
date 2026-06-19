@@ -1,4 +1,5 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,9 +24,9 @@ function createSchedule(count: number): ScheduleDay[] {
   });
 }
 
-function createOrderResponse(): OrderScheduleResponse {
+function createOrderResponse(id = 'order-1'): OrderScheduleResponse {
   return {
-    id: 'order-1',
+    id,
     startDate: '2025-01-01',
     schedule: createSchedule(20),
   };
@@ -37,6 +38,16 @@ function renderOrderPage() {
       <OrderPage />
     </MemoryRouter>,
   );
+}
+
+function getToolbarButtons() {
+  return {
+    print: screen.getByRole('button', { name: /Imprimir/i }),
+    newScale: screen.getByRole('button', { name: 'Nova Escala' }),
+    previous: screen.getByRole('button', { name: 'Escala anterior' }),
+    next: screen.getByRole('button', { name: 'Próxima escala' }),
+    current: screen.getByRole('button', { name: 'Escala Atual' }),
+  };
 }
 
 describe('OrderPage', () => {
@@ -125,5 +136,155 @@ describe('OrderPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Falha no detalhe');
     });
+  });
+
+  it('renders all toolbar buttons', async () => {
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-1', startDate: '2025-01-20' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockResolvedValue(createOrderResponse());
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('01/01')).toBeInTheDocument();
+    });
+
+    const toolbar = getToolbarButtons();
+    expect(toolbar.print).toBeInTheDocument();
+    expect(toolbar.newScale).toBeInTheDocument();
+    expect(toolbar.previous).toBeInTheDocument();
+    expect(toolbar.next).toBeInTheDocument();
+    expect(toolbar.current).toBeInTheDocument();
+  });
+
+  it('navigates to an older order when clicking previous', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-new', startDate: '2025-02-01' },
+      { id: 'order-old', startDate: '2025-01-01' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockImplementation(async (id) => createOrderResponse(id));
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-new');
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Escala anterior' }));
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-old');
+    });
+  });
+
+  it('navigates to a newer order when clicking next', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-new', startDate: '2025-02-01' },
+      { id: 'order-old', startDate: '2025-01-01' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockImplementation(async (id) => createOrderResponse(id));
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-new');
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Escala anterior' }));
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-old');
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Próxima escala' }));
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-new');
+    });
+  });
+
+  it('returns to the current scale when clicking Escala Atual', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-new', startDate: '2025-02-01' },
+      { id: 'order-old', startDate: '2025-01-01' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockImplementation(async (id) => createOrderResponse(id));
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-new');
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Escala anterior' }));
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-old');
+    });
+
+    const currentButton = screen.getByRole('button', { name: 'Escala Atual' });
+    expect(currentButton).toBeEnabled();
+
+    await user.click(currentButton);
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-new');
+    });
+  });
+
+  it('disables navigation at list boundaries and Escala Atual on the newest order', async () => {
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-new', startDate: '2025-02-01' },
+      { id: 'order-mid', startDate: '2025-01-15' },
+      { id: 'order-old', startDate: '2025-01-01' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockImplementation(async (id) => createOrderResponse(id));
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-new');
+    });
+
+    const toolbar = getToolbarButtons();
+    expect(toolbar.previous).toBeEnabled();
+    expect(toolbar.next).toBeDisabled();
+    expect(toolbar.current).toBeDisabled();
+  });
+
+  it('disables Imprimir without a visible schedule and keeps Nova Escala enabled', async () => {
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([]);
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+    });
+
+    const toolbar = getToolbarButtons();
+    expect(toolbar.print).toBeDisabled();
+    expect(toolbar.newScale).toBeEnabled();
+  });
+
+  it('enables Imprimir when the schedule grid is visible', async () => {
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-1', startDate: '2025-01-20' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockResolvedValue(createOrderResponse());
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('01/01')).toBeInTheDocument();
+    });
+
+    expect(getToolbarButtons().print).toBeEnabled();
   });
 });

@@ -1,20 +1,53 @@
+import { useState } from 'react';
+
 import { useOrder } from '@/hooks/useOrder';
 import { useOrders } from '@/hooks/useOrders';
 
+import { getOrderNavigationState } from './orderNavigation';
 import { OrderPageLoading } from './OrderPageLoading';
+import { OrderPageToolbar } from './OrderPageToolbar';
 import { OrderScheduleGrid } from './OrderScheduleGrid';
 
 export function OrderPage() {
+  const [selectedOrderId, setSelectedOrderId] = useState<string | undefined>();
   const { data: orders, loading: listLoading, error: listError } = useOrders();
-  const latestId = orders?.[0]?.id;
-  const { data: order, loading: detailLoading, error: detailError } = useOrder(latestId);
+  const ordersList = orders ?? [];
+  const navigation = getOrderNavigationState(ordersList, selectedOrderId);
+  const activeOrderId =
+    navigation.currentIndex >= 0 ? ordersList[navigation.currentIndex]?.id : undefined;
+  const { data: order, loading: detailLoading, error: detailError } = useOrder(activeOrderId);
 
-  const isLoading = listLoading || (latestId !== undefined && detailLoading);
+  const isLoading = listLoading || (activeOrderId !== undefined && detailLoading);
   const error = listError ?? detailError;
+  const canPrint = !isLoading && !error && Boolean(order?.schedule);
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Escala de Ordem</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">Escala de Ordem</h1>
+        <OrderPageToolbar
+          canGoBack={navigation.canGoBack}
+          canGoForward={navigation.canGoForward}
+          isOnCurrentScale={navigation.isOnCurrentScale}
+          onGoBack={() => {
+            if (navigation.previousOrderId) {
+              setSelectedOrderId(navigation.previousOrderId);
+            }
+          }}
+          onGoForward={() => {
+            if (navigation.nextOrderId) {
+              setSelectedOrderId(navigation.nextOrderId);
+            }
+          }}
+          onGoToCurrent={() => {
+            if (navigation.currentOrderId) {
+              setSelectedOrderId(navigation.currentOrderId);
+            }
+          }}
+          canPrint={canPrint}
+          disabled={listLoading || ordersList.length === 0}
+        />
+      </div>
 
       {isLoading && <OrderPageLoading />}
 
@@ -24,7 +57,7 @@ export function OrderPage() {
         </p>
       )}
 
-      {!isLoading && !error && orders?.length === 0 && (
+      {!isLoading && !error && ordersList.length === 0 && (
         <p className="text-muted-foreground text-sm">Nenhuma escala cadastrada.</p>
       )}
 
