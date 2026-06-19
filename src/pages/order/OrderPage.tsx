@@ -5,6 +5,7 @@ import { useOrders } from '@/hooks/useOrders';
 
 import { CreateOrderModal } from './CreateOrderModal';
 import { getOrderNavigationState } from './orderNavigation';
+import { OrderPageEmpty } from './OrderPageEmpty';
 import { OrderPageError } from './OrderPageError';
 import { OrderPageLoading } from './OrderPageLoading';
 import { OrderPageToolbar } from './OrderPageToolbar';
@@ -79,9 +80,7 @@ export function OrderPage() {
 
       {!isLoading && error && <OrderPageError message={error.message} />}
 
-      {!isLoading && !error && ordersList.length === 0 && (
-        <p className="text-muted-foreground text-sm print:hidden">Nenhuma escala cadastrada.</p>
-      )}
+      {!isLoading && !error && ordersList.length === 0 && <OrderPageEmpty />}
 
       {!isLoading && !error && order?.schedule && <OrderScheduleGrid schedule={order.schedule} />}
     </section>
