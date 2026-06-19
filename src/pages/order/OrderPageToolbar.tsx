@@ -9,6 +9,8 @@ type OrderPageToolbarProps = {
   onGoBack: () => void;
   onGoForward: () => void;
   onGoToCurrent: () => void;
+  showCreateScale?: boolean;
+  onCreateScale?: () => void;
   canPrint?: boolean;
   disabled?: boolean;
 };
@@ -20,6 +22,8 @@ export function OrderPageToolbar({
   onGoBack,
   onGoForward,
   onGoToCurrent,
+  showCreateScale = false,
+  onCreateScale,
   canPrint = false,
   disabled = false,
 }: OrderPageToolbarProps) {
@@ -37,9 +41,11 @@ export function OrderPageToolbar({
         Imprimir
       </Button>
 
-      <Button type="button" variant="outline">
-        Nova Escala
-      </Button>
+      {showCreateScale && (
+        <Button type="button" variant="outline" onClick={onCreateScale}>
+          Nova Escala
+        </Button>
+      )}
 
       <div className="flex items-center gap-1">
         <Button

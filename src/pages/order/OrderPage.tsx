@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useOrder } from '@/hooks/useOrder';
 import { useOrders } from '@/hooks/useOrders';
 
+import { CreateOrderModal } from './CreateOrderModal';
 import { getOrderNavigationState } from './orderNavigation';
 import { OrderPageLoading } from './OrderPageLoading';
 import { OrderPageToolbar } from './OrderPageToolbar';
@@ -10,7 +11,8 @@ import { OrderScheduleGrid } from './OrderScheduleGrid';
 
 export function OrderPage() {
   const [selectedOrderId, setSelectedOrderId] = useState<string | undefined>();
-  const { data: orders, loading: listLoading, error: listError } = useOrders();
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const { data: orders, loading: listLoading, error: listError, refetch } = useOrders();
   const ordersList = orders ?? [];
   const navigation = getOrderNavigationState(ordersList, selectedOrderId);
   const activeOrderId =
@@ -44,10 +46,23 @@ export function OrderPage() {
               setSelectedOrderId(navigation.currentOrderId);
             }
           }}
+          showCreateScale={navigation.isOnCurrentScale}
+          onCreateScale={() => setCreateModalOpen(true)}
           canPrint={canPrint}
           disabled={listLoading || ordersList.length === 0}
         />
       </div>
+
+      <CreateOrderModal
+        open={createModalOpen}
+        onOpenChange={setCreateModalOpen}
+        sourceOrder={order}
+        onCreated={async (created) => {
+          await refetch();
+          setSelectedOrderId(created.id);
+          setCreateModalOpen(false);
+        }}
+      />
 
       {isLoading && <OrderPageLoading />}
 

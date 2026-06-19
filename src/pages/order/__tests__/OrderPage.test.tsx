@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as ordersApi from '@/lib/api/orders';
+import { addDays } from '@/lib/order/orderDefaults';
 import type { OrderScheduleResponse, ScheduleDay } from '@/types/order';
 
 import { OrderPage } from '../OrderPage';
@@ -17,11 +18,8 @@ function createScheduleDay(date: string, overrides: Partial<ScheduleDay> = {}): 
   };
 }
 
-function createSchedule(count: number): ScheduleDay[] {
-  return Array.from({ length: count }, (_, index) => {
-    const day = String(index + 1).padStart(2, '0');
-    return createScheduleDay(`2025-01-${day}`);
-  });
+function createSchedule(count: number, startDate = '2025-01-01'): ScheduleDay[] {
+  return Array.from({ length: count }, (_, index) => createScheduleDay(addDays(startDate, index)));
 }
 
 function createOrderResponse(id = 'order-1'): OrderScheduleResponse {
@@ -138,7 +136,7 @@ describe('OrderPage', () => {
     });
   });
 
-  it('renders all toolbar buttons', async () => {
+  it('renders all toolbar buttons on the current scale', async () => {
     vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
       { id: 'order-1', startDate: '2025-01-20' },
     ]);
@@ -156,6 +154,79 @@ describe('OrderPage', () => {
     expect(toolbar.previous).toBeInTheDocument();
     expect(toolbar.next).toBeInTheDocument();
     expect(toolbar.current).toBeInTheDocument();
+  });
+
+  it('hides Nova Escala when viewing a historical order', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-new', startDate: '2025-02-01' },
+      { id: 'order-old', startDate: '2025-01-01' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockImplementation(async (id) => createOrderResponse(id));
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Nova Escala' })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Escala anterior' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Nova Escala' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('opens the create modal when clicking Nova Escala', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([]);
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Nova Escala' }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nova Escala' })).toBeInTheDocument();
+  });
+
+  it('refetches orders and selects the created order after submit', async () => {
+    const user = userEvent.setup();
+    const startDate = '2025-06-19';
+    const created: OrderScheduleResponse = {
+      id: 'order-new',
+      startDate,
+      schedule: createSchedule(20, startDate),
+    };
+
+    vi.spyOn(ordersApi, 'listOrders')
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ id: 'order-new', startDate }]);
+    vi.spyOn(ordersApi, 'createOrder').mockResolvedValue(created);
+    vi.spyOn(ordersApi, 'getOrder').mockResolvedValue(created);
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Nova Escala' }));
+    await user.type(screen.getByLabelText('Colaboradores'), 'Maria');
+    await user.click(screen.getAllByRole('button', { name: 'Adicionar' })[1]);
+    await user.click(screen.getByRole('button', { name: 'Criar' }));
+
+    await waitFor(() => {
+      expect(ordersApi.listOrders).toHaveBeenCalledTimes(2);
+      expect(ordersApi.getOrder).toHaveBeenCalledWith('order-new');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('19/06')).toBeInTheDocument();
+    });
   });
 
   it('navigates to an older order when clicking previous', async () => {
@@ -260,6 +331,8 @@ describe('OrderPage', () => {
   });
 
   it('disables Imprimir without a visible schedule and keeps Nova Escala enabled', async () => {
+    const user = userEvent.setup();
+
     vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([]);
 
     renderOrderPage();
@@ -271,6 +344,10 @@ describe('OrderPage', () => {
     const toolbar = getToolbarButtons();
     expect(toolbar.print).toBeDisabled();
     expect(toolbar.newScale).toBeEnabled();
+
+    await user.click(toolbar.newScale);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('enables Imprimir when the schedule grid is visible', async () => {
