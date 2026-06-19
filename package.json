@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src",
+    "lint": "eslint src && tsc -b --noEmit",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "prepare": "husky"

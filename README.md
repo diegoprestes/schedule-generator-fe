@@ -22,6 +22,9 @@ Atualmente a escala de **Ordem** (`/ordem`) está implementada. As escalas de **
 # Instalar dependências
 npm install
 
+# Configurar variáveis de ambiente (opcional — .env.development já incluído)
+cp .env.example .env.development
+
 # Ambiente de desenvolvimento (http://localhost:5173)
 npm run dev
 
@@ -31,6 +34,14 @@ npm run build
 # Visualizar o build localmente
 npm run preview
 ```
+
+### Variáveis de ambiente
+
+| Variável            | Padrão                  | Descrição                  |
+| ------------------- | ----------------------- | -------------------------- |
+| `VITE_API_BASE_URL` | `http://localhost:3000` | URL base da API do backend |
+
+O frontend chama a API diretamente (sem proxy Vite). O backend deve estar rodando com `CORS_ORIGIN` incluindo a origin do Vite (`http://localhost:5173` por padrão).
 
 ## Scripts úteis
 
