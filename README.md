@@ -34,14 +34,14 @@ npm run preview
 
 ## Scripts úteis
 
-| Comando            | Descrição                          |
-| ------------------ | ---------------------------------- |
-| `npm run dev`      | Inicia o servidor de desenvolvimento |
-| `npm run build`    | Gera o build de produção           |
-| `npm run preview`  | Serve o build localmente           |
-| `npm run test`     | Executa os testes unitários        |
-| `npm run lint`     | Verifica o código com ESLint       |
-| `npm run format`   | Verifica a formatação com Prettier |
+| Comando           | Descrição                            |
+| ----------------- | ------------------------------------ |
+| `npm run dev`     | Inicia o servidor de desenvolvimento |
+| `npm run build`   | Gera o build de produção             |
+| `npm run preview` | Serve o build localmente             |
+| `npm run test`    | Executa os testes unitários          |
+| `npm run lint`    | Verifica o código com ESLint         |
+| `npm run format`  | Verifica a formatação com Prettier   |
 
 ## Backend
 
