@@ -25,8 +25,12 @@ export function OrderPage() {
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Escala de Ordem</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 print:block print:space-y-4">
+        <div className="print:w-full print:pt-[2cm]">
+          <h1 className="text-2xl font-semibold tracking-tight print:text-center">
+            Escala de Ordem
+          </h1>
+        </div>
         <OrderPageToolbar
           canGoBack={navigation.canGoBack}
           canGoForward={navigation.canGoForward}
@@ -49,6 +53,7 @@ export function OrderPage() {
           showCreateScale={navigation.isOnCurrentScale}
           onCreateScale={() => setCreateModalOpen(true)}
           canPrint={canPrint}
+          onPrint={() => window.print()}
           disabled={listLoading || ordersList.length === 0}
         />
       </div>
@@ -64,16 +69,20 @@ export function OrderPage() {
         }}
       />
 
-      {isLoading && <OrderPageLoading />}
+      {isLoading && (
+        <div className="print:hidden">
+          <OrderPageLoading />
+        </div>
+      )}
 
       {!isLoading && error && (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive text-sm print:hidden" role="alert">
           {error.message}
         </p>
       )}
 
       {!isLoading && !error && ordersList.length === 0 && (
-        <p className="text-muted-foreground text-sm">Nenhuma escala cadastrada.</p>
+        <p className="text-muted-foreground text-sm print:hidden">Nenhuma escala cadastrada.</p>
       )}
 
       {!isLoading && !error && order?.schedule && <OrderScheduleGrid schedule={order.schedule} />}

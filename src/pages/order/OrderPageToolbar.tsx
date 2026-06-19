@@ -12,6 +12,7 @@ type OrderPageToolbarProps = {
   showCreateScale?: boolean;
   onCreateScale?: () => void;
   canPrint?: boolean;
+  onPrint?: () => void;
   disabled?: boolean;
 };
 
@@ -25,17 +26,19 @@ export function OrderPageToolbar({
   showCreateScale = false,
   onCreateScale,
   canPrint = false,
+  onPrint,
   disabled = false,
 }: OrderPageToolbarProps) {
   const navigationDisabled = disabled;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 print:hidden">
       <Button
         type="button"
         variant="outline"
         className="hidden md:inline-flex"
         disabled={!canPrint}
+        onClick={onPrint}
       >
         <Printer aria-hidden="true" />
         Imprimir

@@ -1,7 +1,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as ordersApi from '@/lib/api/orders';
 import { addDays } from '@/lib/order/orderDefaults';
@@ -52,6 +52,10 @@ describe('OrderPage', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  beforeEach(() => {
+    vi.spyOn(window, 'print').mockImplementation(() => {});
   });
 
   it('renders the page title in Portuguese', async () => {
@@ -363,5 +367,24 @@ describe('OrderPage', () => {
     });
 
     expect(getToolbarButtons().print).toBeEnabled();
+  });
+
+  it('calls window.print when clicking Imprimir with a visible schedule', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-1', startDate: '2025-01-20' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockResolvedValue(createOrderResponse());
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('01/01')).toBeInTheDocument();
+    });
+
+    await user.click(getToolbarButtons().print);
+
+    expect(window.print).toHaveBeenCalledOnce();
   });
 });

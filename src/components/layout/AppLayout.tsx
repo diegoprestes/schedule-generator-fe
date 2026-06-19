@@ -3,7 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 export function AppLayout() {
   return (
     <div className="min-h-svh bg-background">
-      <header className="border-b">
+      <header className="border-b print:hidden">
         <nav className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-4">
           <span className="text-sm font-semibold">Gerador de Escalas</span>
           <NavLink
@@ -18,7 +18,7 @@ export function AppLayout() {
           </NavLink>
         </nav>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8 print:max-w-none print:px-10 print:py-4">
         <Outlet />
       </main>
     </div>
