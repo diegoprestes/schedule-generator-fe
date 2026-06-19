@@ -1,73 +1,48 @@
-# React + TypeScript + Vite
+# Schedule Generator — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web para geração de escalas de funcionários em ambiente hospitalar. A aplicação organiza diferentes tipos de escala em páginas dedicadas, permitindo configurar a data de início, os participantes e visualizar o resultado gerado.
 
-Currently, two official plugins are available:
+Atualmente a escala de **Ordem** (`/ordem`) está implementada. As escalas de **Rotinas** e **Banho** estão previstas para implementação futura.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tecnologias
 
-## React Compiler
+- React 19 + TypeScript
+- Vite
+- React Router
+- Tailwind CSS
+- Vitest, ESLint e Prettier
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Pré-requisitos
 
-## Expanding the ESLint configuration
+- [Node.js](https://nodejs.org/) >= 24
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Como rodar
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```bash
+# Instalar dependências
+npm install
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Ambiente de desenvolvimento (http://localhost:5173)
+npm run dev
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+# Build de produção
+npm run build
+
+# Visualizar o build localmente
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts úteis
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
+| Comando            | Descrição                          |
+| ------------------ | ---------------------------------- |
+| `npm run dev`      | Inicia o servidor de desenvolvimento |
+| `npm run build`    | Gera o build de produção           |
+| `npm run preview`  | Serve o build localmente           |
+| `npm run test`     | Executa os testes unitários        |
+| `npm run lint`     | Verifica o código com ESLint       |
+| `npm run format`   | Verifica a formatação com Prettier |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+## Backend
+
+Este frontend consome a API do projeto [schedule-generator-be](../schedule-generator-be). Para a aplicação funcionar de ponta a ponta, o backend deve estar rodando (padrão: `http://localhost:3000`).
