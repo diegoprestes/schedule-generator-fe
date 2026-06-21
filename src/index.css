@@ -110,4 +110,12 @@
   @page {
     margin: 1.2cm 2.5cm;
   }
+
+  .routine-schedule-table th,
+  .routine-schedule-table td {
+    padding-block: 0.1cm;
+    padding-inline: 0.4cm;
+    line-height: 1.5;
+    font-size: 11pt;
+  }
 }

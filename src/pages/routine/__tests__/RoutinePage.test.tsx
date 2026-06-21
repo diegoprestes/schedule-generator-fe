@@ -11,11 +11,13 @@ import { RoutinePage } from '../RoutinePage';
 function createRoutineResponse(id = 'routine-1'): RoutineScheduleResponse {
   return {
     id,
-    startDate: '2025-01-01',
+    startDate: '2025-06-02',
     tasks: ['Limpeza', 'Organização'],
     schedule: [
-      { date: '2025-01-01', participants: ['Jessica', 'Ana'] },
-      { date: '2025-01-08', participants: ['Bete', 'Luana'] },
+      { date: '2025-06-02', participants: ['Jessica', 'Ana'] },
+      { date: '2025-06-09', participants: ['Ana', 'Jessica'] },
+      { date: '2025-06-16', participants: ['Jessica', 'Ana'] },
+      { date: '2025-06-23', participants: ['Ana', 'Jessica'] },
     ],
   };
 }
@@ -104,10 +106,11 @@ describe('RoutinePage', () => {
     renderRoutinePage();
 
     await waitFor(() => {
-      expect(screen.getByText(/"id": "routine-1"/)).toBeInTheDocument();
+      expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
     });
 
-    expect(screen.queryByText(/"id": "routine-0"/)).not.toBeInTheDocument();
+    expect(screen.getAllByText('Limpeza').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('JESSICA').length).toBeGreaterThan(0);
     expect(routinesApi.getRoutine).toHaveBeenCalledWith('routine-1');
   });
 
@@ -120,7 +123,7 @@ describe('RoutinePage', () => {
     renderRoutinePage();
 
     await waitFor(() => {
-      expect(screen.getByText(/"id": "routine-1"/)).toBeInTheDocument();
+      expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
     });
 
     const toolbar = getToolbarButtons();
@@ -299,7 +302,7 @@ describe('RoutinePage', () => {
     const created: RoutineScheduleResponse = {
       id: 'routine-new',
       startDate,
-      tasks: [],
+      tasks: ['Limpeza'],
       schedule: [{ date: startDate, participants: ['Maria'] }],
     };
 
@@ -324,7 +327,8 @@ describe('RoutinePage', () => {
       expect(routinesApi.listRoutines).toHaveBeenCalledTimes(2);
       expect(routinesApi.getRoutine).toHaveBeenCalledWith('routine-new');
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      expect(screen.getByText(/"id": "routine-new"/)).toBeInTheDocument();
+      expect(screen.getByText('16/06 a 22/06')).toBeInTheDocument();
+      expect(screen.getByText('MARIA')).toBeInTheDocument();
     });
   });
 
@@ -337,7 +341,7 @@ describe('RoutinePage', () => {
     renderRoutinePage();
 
     await waitFor(() => {
-      expect(screen.getByText(/"id": "routine-1"/)).toBeInTheDocument();
+      expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
     });
 
     expect(getToolbarButtons().print).toBeEnabled();
@@ -354,7 +358,7 @@ describe('RoutinePage', () => {
     renderRoutinePage();
 
     await waitFor(() => {
-      expect(screen.getByText(/"id": "routine-1"/)).toBeInTheDocument();
+      expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
     });
 
     await user.click(getToolbarButtons().print);

@@ -9,6 +9,7 @@ import { CreateRoutineModal } from './CreateRoutineModal';
 import { getRoutineNavigationState } from './routineNavigation';
 import { RoutinePageEmpty } from './RoutinePageEmpty';
 import { RoutinePageLoading } from './RoutinePageLoading';
+import { RoutineScheduleGrid } from './RoutineScheduleGrid';
 
 export function RoutinePage() {
   const [selectedRoutineId, setSelectedRoutineId] = useState<string | undefined>();
@@ -28,7 +29,7 @@ export function RoutinePage() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4 print:block print:space-y-4">
         <div className="print:w-full print:pt-[2cm]">
-          <h1 className="text-2xl font-semibold tracking-tight print:text-center">
+          <h1 className="text-2xl font-semibold tracking-tight print:text-center print:uppercase">
             Escala de Rotinas
           </h1>
         </div>
@@ -82,9 +83,7 @@ export function RoutinePage() {
       {!isLoading && !error && routinesList.length === 0 && <RoutinePageEmpty />}
 
       {!isLoading && !error && routine?.schedule && (
-        <pre className="overflow-x-auto rounded-md border bg-muted/50 p-4 text-sm">
-          {JSON.stringify(routine, null, 2)}
-        </pre>
+        <RoutineScheduleGrid tasks={routine.tasks} schedule={routine.schedule} />
       )}
     </section>
   );
