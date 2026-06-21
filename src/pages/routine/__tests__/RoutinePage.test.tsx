@@ -53,7 +53,7 @@ describe('RoutinePage', () => {
 
     renderRoutinePage();
 
-    expect(screen.getByRole('heading', { name: 'Rotinas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Escala de Rotinas' })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText('Nenhuma escala de rotinas cadastrada')).toBeInTheDocument();
@@ -255,6 +255,8 @@ describe('RoutinePage', () => {
   });
 
   it('disables Imprimir without a visible schedule and keeps Nova Escala enabled', async () => {
+    const user = userEvent.setup();
+
     vi.spyOn(routinesApi, 'listRoutines').mockResolvedValue([]);
 
     renderRoutinePage();
@@ -266,6 +268,64 @@ describe('RoutinePage', () => {
     const toolbar = getToolbarButtons();
     expect(toolbar.print).toBeDisabled();
     expect(toolbar.newScale).toBeEnabled();
+
+    await user.click(toolbar.newScale);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nova Escala' })).toBeInTheDocument();
+  });
+
+  it('opens the create modal when clicking Nova Escala', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(routinesApi, 'listRoutines').mockResolvedValue([]);
+
+    renderRoutinePage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Nenhuma escala de rotinas cadastrada')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Nova Escala' }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nova Escala' })).toBeInTheDocument();
+  });
+
+  it('refetches routines and selects the created routine after submit', async () => {
+    const user = userEvent.setup();
+
+    const startDate = '2025-06-16';
+    const created: RoutineScheduleResponse = {
+      id: 'routine-new',
+      startDate,
+      tasks: [],
+      schedule: [{ date: startDate, participants: ['Maria'] }],
+    };
+
+    vi.spyOn(routinesApi, 'listRoutines')
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ id: 'routine-new', startDate }]);
+    vi.spyOn(routinesApi, 'createRoutine').mockResolvedValue(created);
+    vi.spyOn(routinesApi, 'getRoutine').mockResolvedValue(created);
+
+    renderRoutinePage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Nenhuma escala de rotinas cadastrada')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Nova Escala' }));
+    await user.type(screen.getByLabelText('Colaboradores'), 'Maria');
+    await user.click(screen.getAllByRole('button', { name: 'Adicionar' })[0]);
+    await user.click(screen.getByRole('button', { name: 'Criar' }));
+
+    await waitFor(() => {
+      expect(routinesApi.listRoutines).toHaveBeenCalledTimes(2);
+      expect(routinesApi.getRoutine).toHaveBeenCalledWith('routine-new');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText(/"id": "routine-new"/)).toBeInTheDocument();
+    });
   });
 
   it('enables Imprimir when routine data is visible', async () => {

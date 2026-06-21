@@ -5,13 +5,15 @@ import { useRoutines } from '@/hooks/useRoutines';
 
 import { OrderPageError } from '../order/OrderPageError';
 import { OrderPageToolbar } from '../order/OrderPageToolbar';
+import { CreateRoutineModal } from './CreateRoutineModal';
 import { getRoutineNavigationState } from './routineNavigation';
 import { RoutinePageEmpty } from './RoutinePageEmpty';
 import { RoutinePageLoading } from './RoutinePageLoading';
 
 export function RoutinePage() {
   const [selectedRoutineId, setSelectedRoutineId] = useState<string | undefined>();
-  const { data: routines, loading: listLoading, error: listError } = useRoutines();
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const { data: routines, loading: listLoading, error: listError, refetch } = useRoutines();
   const routinesList = routines ?? [];
   const navigation = getRoutineNavigationState(routinesList, selectedRoutineId);
   const activeRoutineId =
@@ -26,7 +28,9 @@ export function RoutinePage() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4 print:block print:space-y-4">
         <div className="print:w-full print:pt-[2cm]">
-          <h1 className="text-2xl font-semibold tracking-tight print:text-center">Rotinas</h1>
+          <h1 className="text-2xl font-semibold tracking-tight print:text-center">
+            Escala de Rotinas
+          </h1>
         </div>
         <OrderPageToolbar
           canGoBack={navigation.canGoBack}
@@ -48,13 +52,24 @@ export function RoutinePage() {
             }
           }}
           showCreateScale={navigation.isOnCurrentScale}
-          onCreateScale={() => {}}
+          onCreateScale={() => setCreateModalOpen(true)}
           createScaleDisabled={isLoading || Boolean(error)}
           canPrint={canPrint}
           onPrint={() => window.print()}
           disabled={listLoading || routinesList.length === 0}
         />
       </div>
+
+      <CreateRoutineModal
+        open={createModalOpen}
+        onOpenChange={setCreateModalOpen}
+        sourceRoutine={routine}
+        onCreated={async (created) => {
+          await refetch();
+          setSelectedRoutineId(created.id);
+          setCreateModalOpen(false);
+        }}
+      />
 
       {isLoading && (
         <div className="print:hidden">
