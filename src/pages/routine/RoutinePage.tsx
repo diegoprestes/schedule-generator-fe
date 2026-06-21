@@ -1,26 +1,74 @@
+import { useState } from 'react';
+
+import { useRoutine } from '@/hooks/useRoutine';
 import { useRoutines } from '@/hooks/useRoutines';
 
 import { OrderPageError } from '../order/OrderPageError';
+import { OrderPageToolbar } from '../order/OrderPageToolbar';
+import { getRoutineNavigationState } from './routineNavigation';
 import { RoutinePageEmpty } from './RoutinePageEmpty';
 import { RoutinePageLoading } from './RoutinePageLoading';
 
 export function RoutinePage() {
-  const { data: routines, loading, error } = useRoutines();
+  const [selectedRoutineId, setSelectedRoutineId] = useState<string | undefined>();
+  const { data: routines, loading: listLoading, error: listError } = useRoutines();
   const routinesList = routines ?? [];
+  const navigation = getRoutineNavigationState(routinesList, selectedRoutineId);
+  const activeRoutineId =
+    navigation.currentIndex >= 0 ? routinesList[navigation.currentIndex]?.id : undefined;
+  const { data: routine, loading: detailLoading, error: detailError } = useRoutine(activeRoutineId);
+
+  const isLoading = listLoading || (activeRoutineId !== undefined && detailLoading);
+  const error = listError ?? detailError;
+  const canPrint = !isLoading && !error && Boolean(routine?.schedule);
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Rotinas</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 print:block print:space-y-4">
+        <div className="print:w-full print:pt-[2cm]">
+          <h1 className="text-2xl font-semibold tracking-tight print:text-center">Rotinas</h1>
+        </div>
+        <OrderPageToolbar
+          canGoBack={navigation.canGoBack}
+          canGoForward={navigation.canGoForward}
+          isOnCurrentScale={navigation.isOnCurrentScale}
+          onGoBack={() => {
+            if (navigation.previousRoutineId) {
+              setSelectedRoutineId(navigation.previousRoutineId);
+            }
+          }}
+          onGoForward={() => {
+            if (navigation.nextRoutineId) {
+              setSelectedRoutineId(navigation.nextRoutineId);
+            }
+          }}
+          onGoToCurrent={() => {
+            if (navigation.currentRoutineId) {
+              setSelectedRoutineId(navigation.currentRoutineId);
+            }
+          }}
+          showCreateScale={navigation.isOnCurrentScale}
+          onCreateScale={() => {}}
+          createScaleDisabled={isLoading || Boolean(error)}
+          canPrint={canPrint}
+          onPrint={() => window.print()}
+          disabled={listLoading || routinesList.length === 0}
+        />
+      </div>
 
-      {loading && <RoutinePageLoading />}
+      {isLoading && (
+        <div className="print:hidden">
+          <RoutinePageLoading />
+        </div>
+      )}
 
-      {!loading && error && <OrderPageError message={error.message} />}
+      {!isLoading && error && <OrderPageError message={error.message} />}
 
-      {!loading && !error && routinesList.length === 0 && <RoutinePageEmpty />}
+      {!isLoading && !error && routinesList.length === 0 && <RoutinePageEmpty />}
 
-      {!loading && !error && routinesList.length > 0 && (
+      {!isLoading && !error && routine?.schedule && (
         <pre className="overflow-x-auto rounded-md border bg-muted/50 p-4 text-sm">
-          {JSON.stringify(routinesList, null, 2)}
+          {JSON.stringify(routine, null, 2)}
         </pre>
       )}
     </section>
