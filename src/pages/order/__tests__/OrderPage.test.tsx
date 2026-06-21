@@ -66,7 +66,7 @@ describe('OrderPage', () => {
     expect(screen.getByRole('heading', { name: 'Escala de Ordem' })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de ordem cadastrada')).toBeInTheDocument();
     });
   });
 
@@ -95,7 +95,7 @@ describe('OrderPage', () => {
     renderOrderPage();
 
     await waitFor(() => {
-      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de ordem cadastrada')).toBeInTheDocument();
     });
   });
 
@@ -194,7 +194,7 @@ describe('OrderPage', () => {
     renderOrderPage();
 
     await waitFor(() => {
-      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de ordem cadastrada')).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: 'Nova Escala' }));
@@ -221,7 +221,7 @@ describe('OrderPage', () => {
     renderOrderPage();
 
     await waitFor(() => {
-      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de ordem cadastrada')).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: 'Nova Escala' }));
@@ -346,7 +346,7 @@ describe('OrderPage', () => {
     renderOrderPage();
 
     await waitFor(() => {
-      expect(screen.getByText('Nenhuma escala cadastrada.')).toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de ordem cadastrada')).toBeInTheDocument();
     });
 
     const toolbar = getToolbarButtons();

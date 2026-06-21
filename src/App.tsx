@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { AppLayout } from '@/components/layout/AppLayout';
 import { OrderPage } from '@/pages/order/OrderPage';
+import { RoutinePage } from '@/pages/routine/RoutinePage';
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Navigate to="/ordem" replace />} />
           <Route path="/ordem" element={<OrderPage />} />
+          <Route path="/rotinas" element={<RoutinePage />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -16,6 +16,16 @@ export function AppLayout() {
           >
             Ordem
           </NavLink>
+          <NavLink
+            to="/rotinas"
+            className={({ isActive }) =>
+              `text-sm transition-colors hover:text-foreground ${
+                isActive ? 'font-medium text-foreground' : 'text-muted-foreground'
+              }`
+            }
+          >
+            Rotinas
+          </NavLink>
         </nav>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8 print:max-w-none print:px-10 print:py-4">
