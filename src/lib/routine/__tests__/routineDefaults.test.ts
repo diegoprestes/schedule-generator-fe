@@ -4,7 +4,6 @@ import type { RoutineWeek } from '@/types/routine';
 
 import {
   computeNextParticipantsOrder,
-  formatPeriodLabel,
   getDefaultStartDate,
   getMondayOnOrBefore,
   getNextScheduleStartDate,
@@ -43,12 +42,6 @@ describe('isMonday', () => {
   it('returns true only for Mondays', () => {
     expect(isMonday('2025-06-02')).toBe(true);
     expect(isMonday('2025-06-03')).toBe(false);
-  });
-});
-
-describe('formatPeriodLabel', () => {
-  it('shows a 4-week period label', () => {
-    expect(formatPeriodLabel('2025-06-02')).toBe('Período: 02/06/2025 a 23/06/2025');
   });
 });
 

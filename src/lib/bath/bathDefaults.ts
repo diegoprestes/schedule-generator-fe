@@ -71,8 +71,3 @@ export function getDefaultStartDate(sourceStartDate: string | undefined): string
 
   return getNextScheduleStartDate(sourceStartDate);
 }
-
-export function formatPeriodLabel(startDate: string, daysOff: string[] = []): string {
-  const endDate = getScheduleEndDate(startDate, daysOff);
-  return `Período: ${formatFullDate(startDate)} a ${formatFullDate(endDate)}`;
-}

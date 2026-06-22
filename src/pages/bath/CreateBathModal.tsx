@@ -15,7 +15,6 @@ import { useCreateBath } from '@/hooks/useCreateBath';
 import {
   computeNextParticipantsOrder,
   formatFullDate,
-  formatPeriodLabel,
   getDefaultStartDate,
   getScheduleEndDate,
 } from '@/lib/bath/bathDefaults';
@@ -136,9 +135,6 @@ function CreateBathModalForm({ sourceBath, onOpenChange, onCreated }: CreateBath
               setValidationError(null);
             }}
           />
-          {startDate && (
-            <p className="text-muted-foreground text-sm">{formatPeriodLabel(startDate, daysOff)}</p>
-          )}
         </div>
 
         <div className="space-y-2">

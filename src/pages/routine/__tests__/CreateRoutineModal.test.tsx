@@ -41,7 +41,6 @@ describe('CreateRoutineModal', () => {
     );
 
     expect(screen.getByLabelText('Data Inicial')).toHaveValue('2025-06-16');
-    expect(screen.getByText('Período: 16/06/2025 a 07/07/2025')).toBeInTheDocument();
     expect(screen.getByText('Adicione pelo menos um colaborador.')).toBeInTheDocument();
 
     vi.useRealTimers();
@@ -58,7 +57,6 @@ describe('CreateRoutineModal', () => {
     );
 
     expect(screen.getByLabelText('Data Inicial')).toHaveValue('2025-06-30');
-    expect(screen.getByText('Período: 30/06/2025 a 21/07/2025')).toBeInTheDocument();
     expect(screen.getByText('Jessica')).toBeInTheDocument();
     expect(screen.getByText('Ana')).toBeInTheDocument();
     expect(screen.getByText('Bete')).toBeInTheDocument();

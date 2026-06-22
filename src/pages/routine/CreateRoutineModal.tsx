@@ -14,7 +14,6 @@ import { Label } from '@/components/ui/label';
 import { useCreateRoutine } from '@/hooks/useCreateRoutine';
 import {
   computeNextParticipantsOrder,
-  formatPeriodLabel,
   getDefaultStartDate,
   isMonday,
 } from '@/lib/routine/routineDefaults';
@@ -147,9 +146,6 @@ function CreateRoutineModalForm({
               setValidationError(null);
             }}
           />
-          {startDate && (
-            <p className="text-muted-foreground text-sm">{formatPeriodLabel(startDate)}</p>
-          )}
         </div>
 
         <div className="space-y-2">

@@ -1,4 +1,4 @@
-import { addDays, formatFullDate, getTodayIsoDate } from '@/lib/order/orderDefaults';
+import { addDays, getTodayIsoDate } from '@/lib/order/orderDefaults';
 import type { RoutineWeek } from '@/types/routine';
 
 const SCHEDULE_LENGTH = 4;
@@ -32,11 +32,6 @@ export function getDefaultStartDate(sourceStartDate: string | undefined): string
   }
 
   return getNextScheduleStartDate(sourceStartDate);
-}
-
-export function formatPeriodLabel(startDate: string): string {
-  const endDate = getScheduleEndDate(startDate);
-  return `Período: ${formatFullDate(startDate)} a ${formatFullDate(endDate)}`;
 }
 
 export function rotateParticipants(participants: string[]): string[] {
