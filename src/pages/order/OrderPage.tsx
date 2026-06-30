@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { DeleteScheduleConfirmDialog } from '@/components/DeleteScheduleConfirmDialog';
+import { useDeleteOrder } from '@/hooks/useDeleteOrder';
 import { useOrder } from '@/hooks/useOrder';
 import { useOrders } from '@/hooks/useOrders';
 
@@ -14,7 +16,9 @@ import { OrderScheduleGrid } from './OrderScheduleGrid';
 export function OrderPage() {
   const [selectedOrderId, setSelectedOrderId] = useState<string | undefined>();
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const { data: orders, loading: listLoading, error: listError, refetch } = useOrders();
+  const { deleteOrder, loading: deleting, error: deleteError } = useDeleteOrder();
   const ordersList = orders ?? [];
   const navigation = getOrderNavigationState(ordersList, selectedOrderId);
   const activeOrderId =
@@ -24,6 +28,29 @@ export function OrderPage() {
   const isLoading = listLoading || (activeOrderId !== undefined && detailLoading);
   const error = listError ?? detailError;
   const canPrint = !isLoading && !error && Boolean(order?.schedule);
+
+  async function handleConfirmDelete() {
+    if (!activeOrderId) {
+      return;
+    }
+
+    const deletedIndex = navigation.currentIndex;
+
+    try {
+      await deleteOrder(activeOrderId);
+      const remaining = ordersList.filter((o) => o.id !== activeOrderId);
+      if (remaining.length === 0) {
+        setSelectedOrderId(undefined);
+      } else {
+        const nextIndex = Math.min(deletedIndex, remaining.length - 1);
+        setSelectedOrderId(remaining[nextIndex].id);
+      }
+      await refetch();
+      setDeleteModalOpen(false);
+    } catch {
+      // deleteError is set by the hook; modal stays open
+    }
+  }
 
   return (
     <section className="space-y-4">
@@ -58,8 +85,18 @@ export function OrderPage() {
           canPrint={canPrint}
           onPrint={() => window.print()}
           disabled={listLoading || ordersList.length === 0}
+          onDeleteScale={() => setDeleteModalOpen(true)}
+          deleteScaleDisabled={isLoading || Boolean(error) || deleting}
         />
       </div>
+
+      <DeleteScheduleConfirmDialog
+        open={deleteModalOpen}
+        onOpenChange={setDeleteModalOpen}
+        loading={deleting}
+        error={deleteError?.message}
+        onConfirm={handleConfirmDelete}
+      />
 
       <CreateOrderModal
         open={createModalOpen}

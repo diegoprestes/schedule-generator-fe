@@ -21,7 +21,7 @@ export function createBath(body: CreateBathBody): Promise<BathScheduleResponse> 
 }
 
 export function deleteBath(id: string): Promise<void> {
-  return request<void>(`/schedule/bath/${id}`, {
+  return request<void>(`/schedule/baths/${id}`, {
     method: 'DELETE',
   });
 }

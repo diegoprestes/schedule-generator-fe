@@ -51,12 +51,12 @@ describe('baths api', () => {
     });
   });
 
-  it('deleteBath calls DELETE /schedule/bath/:id', async () => {
+  it('deleteBath calls DELETE /schedule/baths/:id', async () => {
     const requestMock = vi.spyOn(client, 'request').mockResolvedValue(undefined);
 
     await deleteBath('bath-1');
 
-    expect(requestMock).toHaveBeenCalledWith('/schedule/bath/bath-1', {
+    expect(requestMock).toHaveBeenCalledWith('/schedule/baths/bath-1', {
       method: 'DELETE',
     });
   });

@@ -45,6 +45,7 @@ function getToolbarButtons() {
     previous: screen.getByRole('button', { name: 'Escala anterior' }),
     next: screen.getByRole('button', { name: 'Próxima escala' }),
     current: screen.getByRole('button', { name: 'Escala Atual' }),
+    delete: screen.getByRole('button', { name: 'Deletar escala' }),
   };
 }
 
@@ -162,6 +163,7 @@ describe('OrderPage', () => {
     expect(toolbar.previous).toBeInTheDocument();
     expect(toolbar.next).toBeInTheDocument();
     expect(toolbar.current).toBeInTheDocument();
+    expect(toolbar.delete).toBeInTheDocument();
   });
 
   it('hides Nova Escala when viewing a historical order', async () => {
@@ -390,5 +392,74 @@ describe('OrderPage', () => {
     await user.click(getToolbarButtons().print);
 
     expect(window.print).toHaveBeenCalledOnce();
+  });
+
+  it('opens delete confirmation modal when clicking Deletar escala', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-1', startDate: '2025-01-20' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockResolvedValue(createOrderResponse());
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('01/01')).toBeInTheDocument();
+    });
+
+    await user.click(getToolbarButtons().delete);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Excluir escala' })).toBeInTheDocument();
+  });
+
+  it('calls deleteOrder and refetches when confirming delete', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders')
+      .mockResolvedValueOnce([{ id: 'order-1', startDate: '2025-01-20' }])
+      .mockResolvedValue([]);
+    vi.spyOn(ordersApi, 'getOrder').mockResolvedValue(createOrderResponse());
+    const deleteOrderMock = vi.spyOn(ordersApi, 'deleteOrder').mockResolvedValue(undefined);
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('01/01')).toBeInTheDocument();
+    });
+
+    await user.click(getToolbarButtons().delete);
+    await user.click(screen.getByRole('button', { name: 'Excluir' }));
+
+    await waitFor(() => {
+      expect(deleteOrderMock).toHaveBeenCalledWith('order-1');
+      expect(ordersApi.listOrders).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de ordem cadastrada')).toBeInTheDocument();
+    });
+  });
+
+  it('does not call deleteOrder when cancelling delete confirmation', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(ordersApi, 'listOrders').mockResolvedValue([
+      { id: 'order-1', startDate: '2025-01-20' },
+    ]);
+    vi.spyOn(ordersApi, 'getOrder').mockResolvedValue(createOrderResponse());
+    const deleteOrderMock = vi.spyOn(ordersApi, 'deleteOrder').mockResolvedValue(undefined);
+
+    renderOrderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('01/01')).toBeInTheDocument();
+    });
+
+    await user.click(getToolbarButtons().delete);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(deleteOrderMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('01/01')).toBeInTheDocument();
   });
 });

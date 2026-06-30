@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Printer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Printer, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -15,6 +15,8 @@ type OrderPageToolbarProps = {
   canPrint?: boolean;
   onPrint?: () => void;
   disabled?: boolean;
+  onDeleteScale?: () => void;
+  deleteScaleDisabled?: boolean;
 };
 
 export function OrderPageToolbar({
@@ -30,6 +32,8 @@ export function OrderPageToolbar({
   canPrint = false,
   onPrint,
   disabled = false,
+  onDeleteScale,
+  deleteScaleDisabled = false,
 }: OrderPageToolbarProps) {
   const navigationDisabled = disabled;
 
@@ -89,6 +93,20 @@ export function OrderPageToolbar({
       >
         Escala Atual
       </Button>
+
+      {onDeleteScale && (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          title="Deletar escala"
+          aria-label="Deletar escala"
+          disabled={navigationDisabled || deleteScaleDisabled}
+          onClick={onDeleteScale}
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      )}
     </div>
   );
 }

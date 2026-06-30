@@ -37,6 +37,7 @@ function getToolbarButtons() {
     previous: screen.getByRole('button', { name: 'Escala anterior' }),
     next: screen.getByRole('button', { name: 'Próxima escala' }),
     current: screen.getByRole('button', { name: 'Escala Atual' }),
+    delete: screen.getByRole('button', { name: 'Deletar escala' }),
   };
 }
 
@@ -132,6 +133,7 @@ describe('RoutinePage', () => {
     expect(toolbar.previous).toBeInTheDocument();
     expect(toolbar.next).toBeInTheDocument();
     expect(toolbar.current).toBeInTheDocument();
+    expect(toolbar.delete).toBeInTheDocument();
   });
 
   it('hides Nova Escala when viewing a historical routine', async () => {
@@ -364,5 +366,74 @@ describe('RoutinePage', () => {
     await user.click(getToolbarButtons().print);
 
     expect(window.print).toHaveBeenCalledOnce();
+  });
+
+  it('opens delete confirmation modal when clicking Deletar escala', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(routinesApi, 'listRoutines').mockResolvedValue([
+      { id: 'routine-1', startDate: '2025-06-01' },
+    ]);
+    vi.spyOn(routinesApi, 'getRoutine').mockResolvedValue(createRoutineResponse());
+
+    renderRoutinePage();
+
+    await waitFor(() => {
+      expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
+    });
+
+    await user.click(getToolbarButtons().delete);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Excluir escala' })).toBeInTheDocument();
+  });
+
+  it('calls deleteRoutine and refetches when confirming delete', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(routinesApi, 'listRoutines')
+      .mockResolvedValueOnce([{ id: 'routine-1', startDate: '2025-06-01' }])
+      .mockResolvedValue([]);
+    vi.spyOn(routinesApi, 'getRoutine').mockResolvedValue(createRoutineResponse());
+    const deleteRoutineMock = vi.spyOn(routinesApi, 'deleteRoutine').mockResolvedValue(undefined);
+
+    renderRoutinePage();
+
+    await waitFor(() => {
+      expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
+    });
+
+    await user.click(getToolbarButtons().delete);
+    await user.click(screen.getByRole('button', { name: 'Excluir' }));
+
+    await waitFor(() => {
+      expect(deleteRoutineMock).toHaveBeenCalledWith('routine-1');
+      expect(routinesApi.listRoutines).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de rotinas cadastrada')).toBeInTheDocument();
+    });
+  });
+
+  it('does not call deleteRoutine when cancelling delete confirmation', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(routinesApi, 'listRoutines').mockResolvedValue([
+      { id: 'routine-1', startDate: '2025-06-01' },
+    ]);
+    vi.spyOn(routinesApi, 'getRoutine').mockResolvedValue(createRoutineResponse());
+    const deleteRoutineMock = vi.spyOn(routinesApi, 'deleteRoutine').mockResolvedValue(undefined);
+
+    renderRoutinePage();
+
+    await waitFor(() => {
+      expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
+    });
+
+    await user.click(getToolbarButtons().delete);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(deleteRoutineMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('02/06 a 08/06')).toBeInTheDocument();
   });
 });

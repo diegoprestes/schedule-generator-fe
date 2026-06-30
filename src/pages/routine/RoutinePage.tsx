@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { DeleteScheduleConfirmDialog } from '@/components/DeleteScheduleConfirmDialog';
+import { useDeleteRoutine } from '@/hooks/useDeleteRoutine';
 import { useRoutine } from '@/hooks/useRoutine';
 import { useRoutines } from '@/hooks/useRoutines';
 
@@ -14,7 +16,9 @@ import { RoutineScheduleGrid } from './RoutineScheduleGrid';
 export function RoutinePage() {
   const [selectedRoutineId, setSelectedRoutineId] = useState<string | undefined>();
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const { data: routines, loading: listLoading, error: listError, refetch } = useRoutines();
+  const { deleteRoutine, loading: deleting, error: deleteError } = useDeleteRoutine();
   const routinesList = routines ?? [];
   const navigation = getRoutineNavigationState(routinesList, selectedRoutineId);
   const activeRoutineId =
@@ -24,6 +28,29 @@ export function RoutinePage() {
   const isLoading = listLoading || (activeRoutineId !== undefined && detailLoading);
   const error = listError ?? detailError;
   const canPrint = !isLoading && !error && Boolean(routine?.schedule);
+
+  async function handleConfirmDelete() {
+    if (!activeRoutineId) {
+      return;
+    }
+
+    const deletedIndex = navigation.currentIndex;
+
+    try {
+      await deleteRoutine(activeRoutineId);
+      const remaining = routinesList.filter((r) => r.id !== activeRoutineId);
+      if (remaining.length === 0) {
+        setSelectedRoutineId(undefined);
+      } else {
+        const nextIndex = Math.min(deletedIndex, remaining.length - 1);
+        setSelectedRoutineId(remaining[nextIndex].id);
+      }
+      await refetch();
+      setDeleteModalOpen(false);
+    } catch {
+      // deleteError is set by the hook; modal stays open
+    }
+  }
 
   return (
     <section className="space-y-4">
@@ -58,8 +85,18 @@ export function RoutinePage() {
           canPrint={canPrint}
           onPrint={() => window.print()}
           disabled={listLoading || routinesList.length === 0}
+          onDeleteScale={() => setDeleteModalOpen(true)}
+          deleteScaleDisabled={isLoading || Boolean(error) || deleting}
         />
       </div>
+
+      <DeleteScheduleConfirmDialog
+        open={deleteModalOpen}
+        onOpenChange={setDeleteModalOpen}
+        loading={deleting}
+        error={deleteError?.message}
+        onConfirm={handleConfirmDelete}
+      />
 
       <CreateRoutineModal
         open={createModalOpen}

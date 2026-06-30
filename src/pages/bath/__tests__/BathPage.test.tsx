@@ -50,6 +50,7 @@ function getToolbarButtons() {
     previous: screen.getByRole('button', { name: 'Escala anterior' }),
     next: screen.getByRole('button', { name: 'Próxima escala' }),
     current: screen.getByRole('button', { name: 'Escala Atual' }),
+    delete: screen.getByRole('button', { name: 'Deletar escala' }),
   };
 }
 
@@ -149,6 +150,7 @@ describe('BathPage', () => {
     expect(toolbar.previous).toBeInTheDocument();
     expect(toolbar.next).toBeInTheDocument();
     expect(toolbar.current).toBeInTheDocument();
+    expect(toolbar.delete).toBeInTheDocument();
   });
 
   it('hides Nova Escala when viewing a historical bath', async () => {
@@ -386,5 +388,70 @@ describe('BathPage', () => {
     await user.click(getToolbarButtons().print);
 
     expect(window.print).toHaveBeenCalledOnce();
+  });
+
+  it('opens delete confirmation modal when clicking Deletar escala', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(bathsApi, 'listBaths').mockResolvedValue([{ id: 'bath-1', startDate: '2025-01-20' }]);
+    vi.spyOn(bathsApi, 'getBath').mockResolvedValue(createBathResponse());
+
+    renderBathPage();
+
+    await waitFor(() => {
+      expectVisibleSchedule();
+    });
+
+    await user.click(getToolbarButtons().delete);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Excluir escala' })).toBeInTheDocument();
+  });
+
+  it('calls deleteBath and refetches when confirming delete', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(bathsApi, 'listBaths')
+      .mockResolvedValueOnce([{ id: 'bath-1', startDate: '2025-01-20' }])
+      .mockResolvedValue([]);
+    vi.spyOn(bathsApi, 'getBath').mockResolvedValue(createBathResponse());
+    const deleteBathMock = vi.spyOn(bathsApi, 'deleteBath').mockResolvedValue(undefined);
+
+    renderBathPage();
+
+    await waitFor(() => {
+      expectVisibleSchedule();
+    });
+
+    await user.click(getToolbarButtons().delete);
+    await user.click(screen.getByRole('button', { name: 'Excluir' }));
+
+    await waitFor(() => {
+      expect(deleteBathMock).toHaveBeenCalledWith('bath-1');
+      expect(bathsApi.listBaths).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('Nenhuma escala de banhos cadastrada')).toBeInTheDocument();
+    });
+  });
+
+  it('does not call deleteBath when cancelling delete confirmation', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(bathsApi, 'listBaths').mockResolvedValue([{ id: 'bath-1', startDate: '2025-01-20' }]);
+    vi.spyOn(bathsApi, 'getBath').mockResolvedValue(createBathResponse());
+    const deleteBathMock = vi.spyOn(bathsApi, 'deleteBath').mockResolvedValue(undefined);
+
+    renderBathPage();
+
+    await waitFor(() => {
+      expectVisibleSchedule();
+    });
+
+    await user.click(getToolbarButtons().delete);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(deleteBathMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expectVisibleSchedule();
   });
 });
