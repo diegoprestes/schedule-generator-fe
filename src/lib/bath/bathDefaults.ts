@@ -64,10 +64,18 @@ export function computeNextParticipantsOrder(schedule: BathDay[]): string[] {
   return rotateParticipants([...lastDay.firstPair, ...lastDay.secondPair]);
 }
 
-export function getDefaultStartDate(sourceStartDate: string | undefined): string {
-  if (!sourceStartDate) {
-    return getTodayIsoDate();
+export function getDefaultStartDate(
+  sourceSchedule: BathDay[] | undefined,
+  sourceStartDate?: string,
+): string {
+  if (sourceSchedule?.length) {
+    const lastDate = sourceSchedule[sourceSchedule.length - 1].date;
+    return addDays(lastDate, 1);
   }
 
-  return getNextScheduleStartDate(sourceStartDate);
+  if (sourceStartDate) {
+    return getNextScheduleStartDate(sourceStartDate);
+  }
+
+  return getTodayIsoDate();
 }

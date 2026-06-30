@@ -45,7 +45,9 @@ type CreateBathModalFormProps = {
 
 function CreateBathModalForm({ sourceBath, onOpenChange, onCreated }: CreateBathModalFormProps) {
   const { createBath, loading, error } = useCreateBath();
-  const [startDate, setStartDate] = useState(() => getDefaultStartDate(sourceBath?.startDate));
+  const [startDate, setStartDate] = useState(() =>
+    getDefaultStartDate(sourceBath?.schedule, sourceBath?.startDate),
+  );
   const [daysOff, setDaysOff] = useState<string[]>([]);
   const [participants, setParticipants] = useState(() => getInitialParticipants(sourceBath));
   const [dayOffInput, setDayOffInput] = useState('');
