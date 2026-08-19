@@ -61,7 +61,7 @@ export function NurseShiftPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 print:block print:space-y-4">
         <div className="print:w-full print:pt-[2cm]">
           <h1 className="text-2xl font-semibold tracking-tight print:text-center">
-            Escala de Enfermeiros
+            Escala de Intervalos dos Enfermeiros
           </h1>
         </div>
         <OrderPageToolbar

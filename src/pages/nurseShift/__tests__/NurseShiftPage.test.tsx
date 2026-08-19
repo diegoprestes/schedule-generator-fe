@@ -69,7 +69,9 @@ describe('NurseShiftPage', () => {
 
     renderNurseShiftPage();
 
-    expect(screen.getByRole('heading', { name: 'Escala de Enfermeiros' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Escala de Intervalos dos Enfermeiros' }),
+    ).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText('Nenhuma escala de enfermeiros cadastrada')).toBeInTheDocument();
