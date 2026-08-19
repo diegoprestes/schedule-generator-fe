@@ -104,6 +104,26 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  .nurse-shift-schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .nurse-shift-schedule-grid {
+      gap: 1rem;
+    }
+  }
+
+  @media print {
+    .nurse-shift-schedule-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 0.75rem;
+      row-gap: 1.5rem;
+    }
+  }
 }
 
 @media print {
